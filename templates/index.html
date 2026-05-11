@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self';
+                   style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com;
+                   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+                   font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net;
+                   img-src 'self' data:;">
+    <title>Boost Your Resume Score Instantly | Resume Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"
+          integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/chatbot.css') }}" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #eef2ff 100%); min-height: 100vh; overflow-x: hidden; color: #172253; }
+
+        /* Orbs */
+        .bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .45; animation: floatOrb 12s ease-in-out infinite alternate; }
+        .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, #4f5dff55, transparent 70%); top: -120px; left: -100px; animation-duration: 14s; }
+        .orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #7c3aed44, transparent 70%); top: 10%; right: -80px; animation-duration: 10s; animation-delay: -4s; }
+        .orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, #38bdf833, transparent 70%); bottom: 5%; left: 30%; animation-duration: 16s; animation-delay: -8s; }
+        @keyframes floatOrb { from { transform: translateY(0) scale(1); } to { transform: translateY(40px) scale(1.08); } }
+
+        /* Gradient text */
+        .gradient-text { background: linear-gradient(90deg, #4f5dff, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+        /* Hero title */
+        .hero-title { font-size: clamp(2.6rem, 4vw, 4.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
+
+        /* Buttons */
+        .btn-grad { background: linear-gradient(90deg, #4f5dff, #7c3aed); color: #fff; border: none; border-radius: 14px; padding: 14px 32px; font-weight: 700; font-size: .97rem; box-shadow: 0 12px 32px rgba(79,93,255,.28); transition: transform .25s, box-shadow .25s; }
+        .btn-grad:hover { transform: translateY(-3px); box-shadow: 0 20px 48px rgba(79,93,255,.36); color: #fff; }
+        .btn-ghost { background: rgba(255,255,255,.9); color: #4f5dff; border: 1.5px solid rgba(79,93,255,.22); border-radius: 14px; padding: 14px 32px; font-weight: 700; font-size: .97rem; transition: transform .25s, background .25s; }
+        .btn-ghost:hover { background: rgba(79,93,255,.07); transform: translateY(-3px); color: #4f5dff; }
+
+        /* Badge pill */
+        .badge-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: rgba(79,93,255,.08); border: 1px solid rgba(79,93,255,.15); color: #334155; font-weight: 600; font-size: .88rem; transition: background .2s, transform .2s; }
+        .badge-pill:hover { background: rgba(79,93,255,.14); transform: translateY(-2px); }
+        .badge-pill i { color: #4f5dff; }
+
+        /* Section label */
+        .section-label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: rgba(79,93,255,.08); border: 1px solid rgba(79,93,255,.15); color: #4f5dff; font-weight: 700; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+
+        /* Hero panel */
+        .hero-panel { background: rgba(255,255,255,.88); border: 1px solid rgba(99,120,255,.16); border-radius: 32px; box-shadow: 0 24px 80px rgba(69,91,186,.13); backdrop-filter: blur(12px); position: relative; overflow: hidden; }
+        .hero-panel::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(79,93,255,.04), rgba(124,58,237,.04)); border-radius: inherit; pointer-events: none; }
+
+        /* Upload panel */
+        .upload-panel { background: rgba(255,255,255,.96); border-radius: 28px; border: 1px solid rgba(99,120,255,.16); box-shadow: 0 24px 80px rgba(69,91,186,.13); backdrop-filter: blur(8px); animation: slideUp .7s cubic-bezier(.22,1,.36,1) both; animation-delay: .2s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Upload zone */
+        .upload-zone { border: 2px dashed rgba(79,93,255,.28); border-radius: 20px; cursor: pointer; background: rgba(79,93,255,.03); transition: border-color .25s, background .25s, transform .25s; }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #4f5dff; background: rgba(79,93,255,.07); transform: scale(1.01); }
+        .upload-icon { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, rgba(79,93,255,.12), rgba(124,58,237,.12)); display: inline-flex; align-items: center; justify-content: center; animation: pulse 2.5s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(79,93,255,.18); } 50% { box-shadow: 0 0 0 10px rgba(79,93,255,0); } }
+        .upload-icon i { font-size: 1.9rem; color: #4f5dff; }
+        .upload-file-name { color: #4f5dff; font-size: .9rem; font-weight: 600; }
+
+        /* Stat card */
+        .stat-card { background: rgba(255,255,255,.85); border: 1px solid rgba(99,120,255,.16); border-radius: 20px; backdrop-filter: blur(6px); transition: transform .3s, box-shadow .3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 48px rgba(79,93,255,.12); }
+        .stat-num { font-size: 2rem; font-weight: 800; background: linear-gradient(90deg, #4f5dff, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; display: block; line-height: 1.1; }
+
+        /* Demo card */
+        .demo-card { background: rgba(255,255,255,.95); border: 1px solid rgba(99,120,255,.16); border-radius: 24px; box-shadow: 0 16px 48px rgba(29,42,103,.08); transition: transform .3s, box-shadow .3s; }
+        .demo-card:hover { transform: translateY(-6px); box-shadow: 0 28px 64px rgba(79,93,255,.13); }
+
+        /* Score ring */
+        .score-ring { width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#4f5dff 0% 86%, #eef2ff 86% 100%); display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 8px 24px rgba(79,93,255,.2); flex-shrink: 0; }
+        .score-ring::before { content: ''; position: absolute; width: 88px; height: 88px; border-radius: 50%; background: #fff; }
+        .score-ring .score-inner { position: relative; z-index: 1; text-align: center; line-height: 1; }
+        .score-ring .score-inner strong { font-size: 1.9rem; font-weight: 800; color: #4f5dff; display: block; }
+        .score-ring .score-inner span { font-size: .78rem; color: #5f6d94; }
+
+        /* Progress */
+        .progress { border-radius: 999px; background: #eef2ff; }
+        .progress-bar { border-radius: 999px; }
+
+        /* Form */
+        .form-control:focus { border-color: rgba(79,93,255,.4); box-shadow: 0 0 0 3px rgba(79,93,255,.1); }
+        textarea.form-control { resize: none; border-radius: 14px; }
+
+        @media (max-width: 575px) {
+            .hero-title { font-size: 2.2rem; }
+            .btn-grad, .btn-ghost { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="main-content">
+    <main class="py-5 position-relative" style="z-index:1; padding-left:0;">
+        <div class="container px-3 px-md-4" style="max-width:1180px;">
+
+            <!-- HERO -->
+            <section class="hero-panel p-4 p-md-5" data-aos="fade-up" data-aos-duration="800">
+                <div class="row align-items-center gy-5">
+
+                    <!-- Left -->
+                    <div class="col-lg-6" data-aos="fade-right" data-aos-duration="800" data-aos-delay="100">
+                        <div class="section-label mb-3">
+                            <i class="bi bi-stars"></i> AI-Powered Resume Analysis
+                        </div>
+                        <h1 class="hero-title mb-3">
+                            Boost Your<br>
+                            <span class="gradient-text">Resume Score</span><br>
+                            Instantly
+                        </h1>
+                        <p class="text-muted lh-lg mb-4" style="max-width:480px; font-size:.97rem;">
+                            Get instant analysis of formatting issues, ATS compatibility, keyword gaps, and expert suggestions so your resume shines in every recruiter review.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 mb-4">
+                            <button class="btn btn-grad" onclick="document.getElementById('resume').click();">
+                                <i class="bi bi-cloud-arrow-up me-2"></i>Upload Resume
+                            </button>
+                            <a href="#demo-report" class="btn btn-ghost">
+                                <i class="bi bi-bar-chart-line me-2"></i>View Demo
+                            </a>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge-pill"><i class="bi bi-speedometer2"></i>Fast scoring</span>
+                            <span class="badge-pill"><i class="bi bi-award"></i>Expert feedback</span>
+                            <span class="badge-pill"><i class="bi bi-check-circle"></i>ATS ready</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: upload form -->
+                    <div class="col-lg-6" data-aos="fade-left" data-aos-duration="800" data-aos-delay="200">
+                        <div class="upload-panel p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div>
+                                    <p class="text-uppercase fw-bold mb-1" style="font-size:.72rem; letter-spacing:.1em; color:#5f6d94;">Resume Scanner</p>
+                                    <h5 class="fw-bold mb-0" style="color:#172253;">Rich, actionable insights in one click</h5>
+                                </div>
+                                <span class="badge rounded-pill text-white px-3 py-2" style="background:linear-gradient(90deg,#4f5dff,#7c3aed); font-size:.78rem;">✨ New</span>
+                            </div>
+
+                            <div class="upload-zone p-4 text-center" id="dropzone" onclick="document.getElementById('resume').click();">
+                                <div class="upload-icon mx-auto mb-3">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </div>
+                                <p class="fw-semibold mb-1" style="color:#172253;">Drag &amp; drop your resume here</p>
+                                <p class="small text-muted mb-0">Supports PDF and DOCX uploads</p>
+                                <div class="upload-file-name mt-2" id="file-name">No file selected yet</div>
+                            </div>
+
+                            <form action="/scan" method="POST" enctype="multipart/form-data" class="mt-4">
+                                <input type="file" id="resume" name="resume" accept=".pdf,.docx" required hidden onchange="updateFileName(this)">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold small" style="color:#172253;">Job Description</label>
+                                    <textarea name="jobdesc" class="form-control" rows="4"
+                                        placeholder="Paste the job description to tailor your score" required
+                                        style="border-color:rgba(99,120,255,.2); font-size:.93rem;"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-grad w-100" onclick="showLoader()">
+                                    <span id="btn-text"><i class="bi bi-search me-2"></i>Scan My Resume</span>
+                                    <span id="btn-loader" class="spinner-border spinner-border-sm text-white" role="status" style="display:none;"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-3 mt-3" data-aos="fade-up" data-aos-duration="700" data-aos-delay="300">
+                    <div class="col-4">
+                        <div class="stat-card p-4 text-center">
+                            <span class="stat-num">98%</span>
+                            <div class="small text-muted mt-1 fw-500">ATS Pass Rate</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card p-4 text-center">
+                            <span class="stat-num">2s</span>
+                            <div class="small text-muted mt-1">Avg. Scan Time</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card p-4 text-center">
+                            <span class="stat-num">50K+</span>
+                            <div class="small text-muted mt-1">Resumes Scanned</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DEMO DASHBOARD -->
+            <section id="demo-report" class="mt-5 pt-2" data-aos="fade-up" data-aos-duration="800">
+                <div class="text-center mb-5">
+                    <div class="section-label d-inline-flex mb-2">
+                        <i class="bi bi-bar-chart-line"></i> Live Preview
+                    </div>
+                    <h2 class="fw-bold mt-1" style="font-size:clamp(1.6rem,2.5vw,2.4rem); color:#172253;">
+                        Demo Analysis <span class="gradient-text">Dashboard</span>
+                    </h2>
+                    <p class="text-muted mx-auto" style="max-width:480px; font-size:.97rem;">
+                        See exactly what your personalised report looks like after scanning.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Score card -->
+                    <div class="col-lg-6" data-aos="fade-right" data-aos-duration="700" data-aos-delay="100">
+                        <div class="demo-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-trophy-fill" style="color:#f59e0b;"></i>
+                                <h5 class="fw-bold mb-0" style="color:#172253;">Overall Resume Score</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Blends ATS compatibility, keyword relevance, and resume structure.</p>
+                            <div class="d-flex align-items-center gap-4">
+                                <div class="score-ring">
+                                    <div class="score-inner">
+                                        <strong>86</strong>
+                                        <span>/100</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="fw-semibold small">ATS Friendly</span>
+                                        <span class="badge bg-success rounded-pill px-2">Yes</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="fw-semibold small">Formatting</span>
+                                        <span class="badge bg-success rounded-pill px-2">Clean</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-exclamation-circle-fill text-warning"></i>
+                                        <span class="fw-semibold small">Keywords</span>
+                                        <span class="badge bg-warning text-dark rounded-pill px-2">Gaps</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keyword card -->
+                    <div class="col-lg-6" data-aos="fade-left" data-aos-duration="700" data-aos-delay="200">
+                        <div class="demo-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-search" style="color:#4f5dff;"></i>
+                                <h5 class="fw-bold mb-0" style="color:#172253;">Keyword Match Analyzer</h5>
+                            </div>
+                            <p class="text-muted small mb-4">Compare your resume with a target job role and reveal missing keywords.</p>
+                            <div class="d-flex flex-column gap-3">
+                                <div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="fw-semibold small">Python Developer</span>
+                                        <strong class="small" style="color:#4f5dff;">92%</strong>
+                                    </div>
+                                    <div class="progress" style="height:10px;">
+                                        <div class="progress-bar" role="progressbar" style="width:92%; background:linear-gradient(90deg,#4f5dff,#7c3aed);"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="fw-semibold small">Data Analyst</span>
+                                        <strong class="small" style="color:#0ea5e9;">78%</strong>
+                                    </div>
+                                    <div class="progress" style="height:10px;">
+                                        <div class="progress-bar" role="progressbar" style="width:78%; background:linear-gradient(90deg,#0ea5e9,#38bdf8);"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="fw-semibold small">ML Engineer</span>
+                                        <strong class="small" style="color:#7c3aed;">65%</strong>
+                                    </div>
+                                    <div class="progress" style="height:10px;">
+                                        <div class="progress-bar" role="progressbar" style="width:65%; background:linear-gradient(90deg,#7c3aed,#a78bfa);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer strip -->
+            <section class="mt-5 pt-3 pb-2 text-center" data-aos="fade-up" data-aos-duration="600">
+                <p class="text-muted mb-0" style="font-size:.92rem;">
+                    <i class="bi bi-shield-check me-1" style="color:#4f5dff;"></i>
+                    Designed like a premium career tool for recruiters and ambitious job seekers.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic' });
+
+        const dropzone  = document.getElementById('dropzone');
+        const fileInput = document.getElementById('resume');
+        const fileName  = document.getElementById('file-name');
+
+        function updateFileName(input) {
+            const file = input.files[0];
+            fileName.textContent = file ? `✅ ${file.name}` : 'No file selected yet';
+        }
+
+        function showLoader() {
+            document.getElementById('btn-text').style.display   = 'none';
+            document.getElementById('btn-loader').style.display = 'inline-block';
+        }
+
+        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length) { fileInput.files = files; updateFileName(fileInput); }
+        });
+    </script>
+
+    </div><!-- /main-content -->
+
+    {% include 'chatbot_widget.html' %}
+    <script src="{{ url_for('static', filename='js/chatResponses.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

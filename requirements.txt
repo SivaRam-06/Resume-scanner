@@ -1,0 +1,6 @@
+flask
+pdfplumber
+python-docx
+groq
+python-dotenv
+werkzeug

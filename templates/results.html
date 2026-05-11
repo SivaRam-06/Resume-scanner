@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analysis Dashboard | Resume Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"
+          integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/chatbot.css') }}" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #eef2ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #111827;
+        }
+
+        /* ── Background orbs ─────────────────────────────────────── */
+        .bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .35; animation: floatOrb 12s ease-in-out infinite alternate; }
+        .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(79,93,255,.24), transparent 70%); top: -100px; left: -80px; animation-duration: 14s; }
+        .orb-2 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(124,58,237,.17), transparent 70%); top: 15%; right: -60px; animation-duration: 10s; animation-delay: -4s; }
+        .orb-3 { width: 280px; height: 280px; background: radial-gradient(circle, rgba(56,189,248,.11), transparent 70%); bottom: 8%; left: 35%; animation-duration: 16s; animation-delay: -8s; }
+        @keyframes floatOrb { from { transform: translateY(0) scale(1); } to { transform: translateY(36px) scale(1.07); } }
+
+        /* ── Gradient text ───────────────────────────────────────── */
+        .gradient-text {
+            background: linear-gradient(90deg, #4f5dff, #7c3aed);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        /* ── Buttons ─────────────────────────────────────────────── */
+        .btn-grad {
+            background: linear-gradient(90deg, #4f5dff, #7c3aed);
+            color: #fff; border: none; border-radius: 13px;
+            padding: 11px 24px; font-weight: 700; font-size: .9rem;
+            box-shadow: 0 8px 24px rgba(79,93,255,.26);
+            transition: transform .25s, box-shadow .25s;
+        }
+        .btn-grad:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(79,93,255,.34); color: #fff; }
+
+        .btn-ghost {
+            background: rgba(255,255,255,.9); color: #4f5dff;
+            border: 1.5px solid rgba(79,93,255,.22); border-radius: 13px;
+            padding: 11px 24px; font-weight: 700; font-size: .9rem;
+            transition: transform .25s, background .25s;
+        }
+        .btn-ghost:hover { background: rgba(79,93,255,.07); transform: translateY(-3px); color: #4f5dff; }
+
+        .btn-ai {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, #4f5dff, #7c3aed);
+            color: #fff; border: none; border-radius: 13px;
+            padding: 11px 22px; font-weight: 700; font-size: .9rem;
+            box-shadow: 0 8px 24px rgba(79,93,255,.3);
+            cursor: pointer; transition: transform .25s, box-shadow .25s;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-ai:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(79,93,255,.42); }
+
+        /* ── Section label pill ──────────────────────────────────── */
+        .section-label {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 6px 14px; border-radius: 999px;
+            background: rgba(79,93,255,.08); border: 1px solid rgba(79,93,255,.15);
+            color: #4f5dff; font-weight: 700; font-size: .74rem;
+            letter-spacing: .06em; text-transform: uppercase;
+        }
+
+        /* ── Main panel ──────────────────────────────────────────── */
+        .panel-card {
+            background: rgba(255,255,255,.93);
+            border: 1px solid rgba(99,120,255,.12);
+            border-radius: 28px;
+            box-shadow: 0 20px 72px rgba(79,93,255,.1);
+            backdrop-filter: blur(12px);
+        }
+
+        /* ── Score card ──────────────────────────────────────────── */
+        .score-card {
+            background: linear-gradient(160deg, #ffffff, #eef3ff);
+            border: 1px solid rgba(79,93,255,.12);
+            border-radius: 22px;
+            box-shadow: 0 14px 44px rgba(79,93,255,.1);
+        }
+        .score-ring {
+            width: 148px; height: 148px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; background: #dde4ff;
+            box-shadow: 0 8px 26px rgba(79,93,255,.22);
+        }
+        .score-ring-inner {
+            position: absolute; width: 106px; height: 106px;
+            border-radius: 50%; background: #fff;
+        }
+        .score-inner { position: relative; z-index: 1; text-align: center; line-height: 1; }
+        .score-value { font-size: 2.5rem; font-weight: 800; color: #4f5dff; display: block; }
+        .score-subtitle { font-size: .78rem; color: #6b7280; }
+
+        /* ── Progress bar ────────────────────────────────────────── */
+        .progress { border-radius: 999px; background: #dde4ff; }
+        .progress-bar { border-radius: 999px; background: linear-gradient(90deg, #4f5dff, #7c3aed); transition: width 1.2s ease; }
+
+        /* ── Metric cards ────────────────────────────────────────── */
+        .metric-card {
+            background: rgba(79,93,255,.07); border-radius: 18px;
+            border: 1px solid rgba(79,93,255,.12); transition: transform .25s;
+        }
+        .metric-card:hover { transform: translateY(-3px); }
+        .metric-num {
+            font-size: 1.65rem; font-weight: 800;
+            background: linear-gradient(90deg, #4f5dff, #7c3aed);
+            -webkit-background-clip: text; background-clip: text; color: transparent; display: block;
+        }
+
+        /* ── Info cards ──────────────────────────────────────────── */
+        .info-card {
+            background: #fff; border: 1px solid rgba(99,120,255,.11);
+            border-radius: 20px; box-shadow: 0 8px 32px rgba(15,23,42,.06);
+            transition: transform .25s, box-shadow .25s;
+        }
+        .info-card:hover { transform: translateY(-4px); box-shadow: 0 18px 48px rgba(79,93,255,.1); }
+
+        /* ── Issue pill ──────────────────────────────────────────── */
+        .issue-pill {
+            display: flex; align-items: center; gap: 9px;
+            background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.17);
+            border-radius: 11px; padding: 9px 13px; color: #b91c1c; font-size: .87rem; width: 100%;
+        }
+
+        /* ── Suggestion item ─────────────────────────────────────── */
+        .suggestion-item {
+            border-left: 3px solid #4f5dff; padding: 10px 14px;
+            background: rgba(79,93,255,.04); border-radius: 0 11px 11px 0;
+            color: #374151; font-size: .88rem; line-height: 1.6;
+        }
+
+        /* ── Tag pills ───────────────────────────────────────────── */
+        .tag-pill {
+            display: inline-flex; border-radius: 999px; padding: 5px 12px;
+            background: rgba(79,93,255,.08); color: #1d4ed8;
+            font-weight: 600; font-size: .8rem; border: 1px solid rgba(79,93,255,.15);
+        }
+        .tag-pill.missing { background: rgba(248,113,113,.08); color: #b91c1c; border-color: rgba(248,113,113,.2); }
+
+        /* ── Section badges ──────────────────────────────────────── */
+        .section-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            border-radius: 999px; padding: 6px 13px;
+            background: rgba(79,93,255,.07); color: #111827;
+            font-weight: 600; font-size: .8rem; border: 1px solid rgba(79,93,255,.12);
+        }
+        .section-badge.missing { background: rgba(248,113,113,.07); color: #b91c1c; border-color: rgba(248,113,113,.17); }
+
+        /* ── ATS row ─────────────────────────────────────────────── */
+        .ats-row {
+            background: rgba(79,93,255,.04); border-radius: 11px;
+            padding: 10px 14px; border: 1px solid rgba(79,93,255,.08);
+        }
+
+        /* ── Role card ───────────────────────────────────────────── */
+        .role-card {
+            background: #fff; border: 1px solid rgba(99,120,255,.11);
+            border-radius: 18px; box-shadow: 0 7px 26px rgba(15,23,42,.05);
+            transition: transform .25s, box-shadow .25s;
+        }
+        .role-card:hover { transform: translateY(-4px); box-shadow: 0 16px 44px rgba(79,93,255,.1); }
+
+        /* ── Page layout ─────────────────────────────────────────── */
+        .page-wrap {
+            /* Left-anchored: content starts from left edge */
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+        .content-inner {
+            /* Max width so cards don't stretch too wide on large screens */
+            max-width: 1080px;
+            padding: 40px 28px 40px 28px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- main-content: padding-right grows when sidebar opens -->
+    <div class="main-content page-wrap">
+        <div class="content-inner">
+
+            <!-- ═══ MAIN PANEL ═══════════════════════════════════════ -->
+            <div class="panel-card p-4 p-md-5" data-aos="fade-up" data-aos-duration="800">
+
+                <!-- HERO BAR -->
+                <div class="row align-items-center gy-4 mb-5">
+
+                    <!-- Left copy -->
+                    <div class="col-lg-7" data-aos="fade-right" data-aos-duration="800" data-aos-delay="100">
+                        <div class="section-label mb-3">
+                            <i class="bi bi-file-earmark-text"></i> Resume Analysis
+                        </div>
+                        <h1 class="mb-3" style="font-size:clamp(1.8rem,3vw,2.8rem); font-weight:800; line-height:1.1; color:#111827;">
+                            Your resume score &amp;<br>
+                            <span class="gradient-text">improvement plan</span>
+                        </h1>
+                        <p class="text-muted lh-lg mb-4" style="max-width:480px; font-size:.93rem;">
+                            Review ATS compatibility, keyword gaps, formatting checks, and actionable suggestions to make your resume recruiter-ready.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 align-items-center">
+                            <button class="btn btn-grad" onclick="downloadReport()">
+                                <i class="bi bi-download me-2"></i>Download Report
+                            </button>
+                            <a href="/" class="btn btn-ghost">
+                                <i class="bi bi-arrow-left me-2"></i>Scan Another
+                            </a>
+                            <button class="btn-ai" id="openChatBtn">
+                                <i class="bi bi-robot"></i>Ask AI Assistant
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Score card -->
+                    <div class="col-lg-5" data-aos="zoom-in" data-aos-duration="800" data-aos-delay="200">
+                        <div class="score-card p-4 text-center">
+                            <div class="score-ring mx-auto mb-3" id="score-ring">
+                                <div class="score-ring-inner"></div>
+                                <div class="score-inner">
+                                    <span class="score-value">{{ score }}</span>
+                                    <span class="score-subtitle">/ 100</span>
+                                </div>
+                            </div>
+                            <h4 class="fw-bold mb-1" style="color:#111827;">{{ label }}</h4>
+                            <p class="text-muted small mb-4">{{ tip }}</p>
+                            <div class="progress mb-2" style="height:9px;">
+                                <div class="progress-bar" id="progress-fill" role="progressbar" style="width:0%;"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mt-1">
+                                <span>ATS Score</span>
+                                <strong style="color:#4f5dff;">{{ ats_score }}%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- METRICS ROW -->
+                <div class="row g-3 mb-5" data-aos="fade-up" data-aos-duration="700" data-aos-delay="150">
+                    <div class="col-4">
+                        <div class="metric-card p-3 text-center">
+                            <span class="metric-num">{{ skills|length }}</span>
+                            <div class="small text-muted mt-1">Skills Detected</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric-card p-3 text-center">
+                            <span class="metric-num">{{ job_matches|length }}</span>
+                            <div class="small text-muted mt-1">Keywords Matched</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="metric-card p-3 text-center">
+                            <span class="metric-num">{{ issues|length }}</span>
+                            <div class="small text-muted mt-1">Issues Found</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUALITY OVERVIEW -->
+                <div class="d-flex align-items-center gap-2 mb-4" data-aos="fade-up">
+                    <div class="section-label"><i class="bi bi-clipboard-check"></i> Quality Overview</div>
+                </div>
+
+                <div class="row g-4 mb-5">
+
+                    <!-- Issues -->
+                    <div class="col-lg-6" data-aos="fade-right" data-aos-duration="700">
+                        <div class="info-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                                <h5 class="fw-bold mb-0">Issues Found</h5>
+                            </div>
+                            <div class="d-flex flex-column gap-2">
+                                {% for issue in issues %}
+                                    <div class="issue-pill">
+                                        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+                                        <span>{{ issue }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggestions -->
+                    <div class="col-lg-6" data-aos="fade-left" data-aos-duration="700">
+                        <div class="info-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-lightbulb-fill" style="color:#f59e0b;"></i>
+                                <h5 class="fw-bold mb-0">Top Suggestions</h5>
+                            </div>
+                            <div class="d-flex flex-column gap-2">
+                                {% for suggestion in suggestions %}
+                                    <div class="suggestion-item">{{ suggestion }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ATS Compatibility -->
+                    <div class="col-lg-6" data-aos="fade-right" data-aos-duration="700" data-aos-delay="80">
+                        <div class="info-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-robot" style="color:#4f5dff;"></i>
+                                <h5 class="fw-bold mb-0">ATS Compatibility</h5>
+                            </div>
+                            <p class="text-muted small mb-3">Based on keyword coverage and resume structure.</p>
+                            <div class="d-flex flex-column gap-2 mb-4">
+                                <div class="ats-row d-flex justify-content-between align-items-center">
+                                    <span class="small fw-semibold">ATS Friendly</span>
+                                    <strong class="small" style="color:#4f5dff;">{{ ats_friendly }}</strong>
+                                </div>
+                                <div class="ats-row d-flex justify-content-between align-items-center">
+                                    <span class="small fw-semibold">Missing Headings</span>
+                                    <strong class="small" style="color:#4f5dff;">{{ heading_issues|length }}</strong>
+                                </div>
+                                <div class="ats-row d-flex justify-content-between align-items-center">
+                                    <span class="small fw-semibold">Keywords Matched</span>
+                                    <strong class="small" style="color:#4f5dff;">{{ job_matches|length }}</strong>
+                                </div>
+                                <div class="ats-row d-flex justify-content-between align-items-center">
+                                    <span class="small fw-semibold">Skills Detected</span>
+                                    <strong class="small" style="color:#4f5dff;">{{ skills|length }}</strong>
+                                </div>
+                            </div>
+                            <p class="small text-muted mb-2 fw-semibold">Missing Keywords</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if missing_keywords %}
+                                    {% for keyword in missing_keywords[:6] %}
+                                        <span class="tag-pill missing">{{ keyword }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-success small fw-semibold">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Strong keyword coverage
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resume Sections -->
+                    <div class="col-lg-6" data-aos="fade-left" data-aos-duration="700" data-aos-delay="80">
+                        <div class="info-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-layout-text-sidebar" style="color:#4f5dff;"></i>
+                                <h5 class="fw-bold mb-0">Resume Sections</h5>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for section in section_checks %}
+                                    <span class="section-badge {% if not section.found %}missing{% endif %}">
+                                        {{ section.label }}
+                                        <i class="bi bi-{{ 'check-circle-fill' if section.found else 'x-circle-fill' }}"></i>
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JOB ROLE MATCH -->
+                <div class="d-flex align-items-center gap-2 mb-4" data-aos="fade-up">
+                    <div class="section-label"><i class="bi bi-briefcase"></i> Job Role Match</div>
+                </div>
+
+                <div class="row g-4">
+                    {% for match in role_matches %}
+                        <div class="col-lg-6" data-aos="fade-up" data-aos-duration="700" data-aos-delay="{{ loop.index * 80 }}">
+                            <div class="role-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="fw-bold mb-0" style="color:#111827;">{{ match.role }}</h5>
+                                    <span class="gradient-text" style="font-weight:800; font-size:1.15rem;">{{ match.percentage }}%</span>
+                                </div>
+                                <div class="progress mb-3" style="height:8px;">
+                                    <div class="progress-bar" role="progressbar" style="width:{{ match.percentage }}%;"></div>
+                                </div>
+                                <p class="small text-muted mb-2 fw-semibold">Missing keywords</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for missing in match.missing %}
+                                        <span class="tag-pill missing">{{ missing }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div><!-- /panel-card -->
+
+            <!-- Footer -->
+            <div class="text-center mt-4 pb-3" data-aos="fade-up" data-aos-duration="600">
+                <p class="text-muted mb-0" style="font-size:.84rem;">
+                    <i class="bi bi-shield-check me-1" style="color:#4f5dff;"></i>
+                    Resume Scanner — AI-powered career intelligence
+                </p>
+            </div>
+
+        </div><!-- /content-inner -->
+    </div><!-- /main-content -->
+
+    <textarea id="app-data" hidden>{{ {'score': score, 'label': label, 'ats_friendly': ats_friendly, 'filename': filename, 'issues': issues, 'suggestions': suggestions, 'role_matches': role_matches} | tojson | safe }}</textarea>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic' });
+
+        var appData     = JSON.parse(document.getElementById('app-data').value);
+        var scoreVal    = appData.score;
+        var issues      = appData.issues;
+        var suggestions = appData.suggestions;
+        var roleMatches = appData.role_matches;
+
+        window.addEventListener('load', function () {
+            document.getElementById('progress-fill').style.width = scoreVal + '%';
+            document.getElementById('score-ring').style.background =
+                'conic-gradient(#4f5dff ' + scoreVal + '%, #dde4ff ' + scoreVal + '%)';
+        });
+
+        // Open sidebar from CTA button
+        document.getElementById('openChatBtn').addEventListener('click', function () {
+            var panel = document.getElementById('chatbotPanel');
+            if (panel && !panel.classList.contains('sidebar-open')) {
+                document.getElementById('chatbotToggle').click();
+            }
+        });
+
+        function downloadReport() {
+            var filename    = appData.filename || 'resume';
+            var label       = appData.label;
+            var atsFriendly = appData.ats_friendly;
+            var lines = [
+                'Resume Scanner Report',
+                'File: ' + filename,
+                'Score: ' + scoreVal + '% (' + label + ')',
+                'ATS Friendly: ' + atsFriendly,
+                '', 'Top Issues:'
+            ];
+            issues.forEach(function (i) { lines.push('- ' + i); });
+            lines.push('', 'Suggestions:');
+            suggestions.forEach(function (s) { lines.push('- ' + s); });
+            lines.push('', 'Missing keywords:');
+            roleMatches.forEach(function (m) { m.missing.forEach(function (k) { lines.push('- ' + k); }); });
+            lines.push('', 'Role match summary:');
+            roleMatches.forEach(function (m) { lines.push('- ' + m.role + ': ' + m.percentage + '%'); });
+
+            var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'resume-report-' + filename.replace(/ /g, '-') + '.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+    {% include 'chatbot_widget.html' %}
+    <script src="{{ url_for('static', filename='js/chatResponses.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

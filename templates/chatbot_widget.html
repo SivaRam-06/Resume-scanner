@@ -1,0 +1,87 @@
+<!-- Overlay backdrop -->
+<div id="chatbotOverlay" class="chatbot-overlay"></div>
+
+<!-- FAB Toggle -->
+<div class="chatbot-fab">
+    <button id="chatbotToggle" class="chatbot-toggle" aria-label="Open Resume Assistant">
+        <span class="chatbot-toggle-dot"></span>
+        <i class="bi bi-chat-dots-fill"></i>
+    </button>
+</div>
+
+<!-- Sidebar -->
+<div id="chatbotPanel" class="chatbot-sidebar" aria-hidden="true" role="dialog" aria-label="Resume Assistant">
+
+    <!-- Header -->
+    <div class="chatbot-header">
+        <div class="chatbot-header-left">
+            <div class="chatbot-avatar"><i class="bi bi-robot"></i></div>
+            <div>
+                <div class="chatbot-title">Resume Assistant</div>
+                <div class="chatbot-status">
+                    <span class="chatbot-status-dot"></span>
+                    Online &middot; AI-Powered by Groq
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-header-actions">
+            <button id="chatbotClear" class="chatbot-icon-btn" type="button" title="Clear chat">
+                <i class="bi bi-trash3"></i>
+            </button>
+            <button id="chatbotClose" class="chatbot-icon-btn" type="button" title="Close sidebar">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Score banner (only when report is loaded) -->
+    {% if score is defined %}
+    <div class="chatbot-score-banner">
+        <div class="chatbot-score-badge"><span>{{ score }}</span></div>
+        <div class="chatbot-score-info">
+            <strong>{{ label }} &mdash; {{ ats_friendly }} ATS</strong>
+            <small>{{ issues|length }} issues &bull; {{ missing_keywords|length }} missing keywords</small>
+            <div class="chatbot-score-bar">
+                <div class="chatbot-score-bar-fill" id="scoreBannerFill" style="width:0%"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Messages -->
+    <div id="chatbotBody" class="chatbot-body"></div>
+
+    <!-- Quick actions -->
+    <div id="chatbotQuickActions" class="chatbot-quick-actions"></div>
+
+    <!-- Input -->
+    <div class="chatbot-footer">
+        <input id="chatbotInput" class="chatbot-input" type="text"
+               placeholder="Ask about score, keywords, ATS…" autocomplete="off">
+        <button id="chatbotSend" class="chatbot-send" type="button" aria-label="Send">
+            <i class="bi bi-send-fill"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    {% if score is defined %}
+    window.REPORT_DATA = {{ {
+        'score': score,
+        'label': label,
+        'ats_score': ats_score,
+        'ats_friendly': ats_friendly,
+        'filename': filename,
+        'issues': issues,
+        'suggestions': suggestions,
+        'role_matches': role_matches,
+        'missing_keywords': missing_keywords,
+        'section_checks': section_checks,
+        'skills': skills,
+        'job_matches': job_matches,
+        'job_description': job_description
+    } | tojson | safe }};
+    {% else %}
+    window.REPORT_DATA = null;
+    {% endif %}
+</script>
